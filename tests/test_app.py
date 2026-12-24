@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from streamlit.testing.v1 import AppTest
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def make_app() -> AppTest:
-    return AppTest.from_file("app.py", default_timeout=180).run()
+    return AppTest.from_file(str(PROJECT_ROOT / "app.py"), default_timeout=180).run()
 
 
 def control(app: AppTest, kind: str, key: str):
@@ -33,7 +37,9 @@ def test_default_dashboard_is_populated_without_exceptions():
     assert metrics[1] == "0.950"
     assert metrics[2].endswith(" ms")
     assert metrics[3] == "0.889"
-    assert "Synthetic demonstration" in all_text(app)
+    rendered_text = all_text(app).casefold()
+    assert "synthetic demonstration" in rendered_text
+    assert "educational simulation" in rendered_text
     assert "Fixed samples · seed 42 · 240 records · noise 0.22 · depth 1" in all_text(app)
 
 
